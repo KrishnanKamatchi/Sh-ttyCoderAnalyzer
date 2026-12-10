@@ -51,6 +51,8 @@ export function QuestionCard({
 
   return (
     <Card
+      role="group"
+      aria-labelledby={`question-${question.id}-title`}
       className="w-full max-w-3xl border-4 border-primary bg-card/80 backdrop-blur-sm broken-glow rotate-broken overflow-hidden"
       style={{ boxShadow: "8px 8px 0px rgba(0,0,0,0.8)" }}
     >
@@ -59,6 +61,7 @@ export function QuestionCard({
           💀 Question {currentQuestion} of {totalQuestions} 💀
         </CardDescription>
         <CardTitle
+          id={`question-${question.id}-title`}
           className="text-2xl md:text-4xl font-black text-primary chaos-text impact"
           style={{ transform: "rotate(-1deg)" }}
         >
@@ -84,6 +87,7 @@ export function QuestionCard({
             <Button
               key={itemKey}
               disabled={disabled}
+              aria-label={`Option ${String.fromCharCode(65 + index)}: ${option.text}`}
               onClick={(e) => {
                 onAnswer(option.points);
                 // remove focus so :focus styles don't persist into the next render
@@ -100,6 +104,7 @@ export function QuestionCard({
             >
               <div className="flex flex-col md:flex-row items-start md:items-center gap-3 w-full">
                 <span
+                  aria-hidden="true"
                   className="mr-0 md:mr-2 text-xl md:text-2xl font-black flex-shrink-0"
                   style={{ color: colorVals.text }}
                 >

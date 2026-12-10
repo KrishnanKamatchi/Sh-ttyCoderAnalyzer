@@ -119,20 +119,76 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
     onClose();
   }, [stopCamera, onClose]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Modal behaviour: focus inside on open, Escape closes, Tab stays trapped,
+  // and focus returns to whatever opened the dialog.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = overflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [handleClose]);
+
   return (
-    <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="webcam-dialog-title"
+        aria-describedby="webcam-dialog-description"
+        className="w-full max-w-2xl"
+      >
       <Card className="w-full max-w-2xl border-2 border-primary bg-card">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-2xl text-primary neon-text">
+          <CardTitle id="webcam-dialog-title" className="text-2xl text-primary neon-text">
             📸 Capture Your Shame
           </CardTitle>
           <Button
             variant="ghost"
             size="icon"
+            ref={closeButtonRef}
             onClick={handleClose}
+            aria-label="Close selfie dialog"
             className="text-foreground hover:text-primary"
           >
-            <X className="h-6 w-6" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -140,6 +196,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
             {/* Video stays mounted so Retake can re-attach a stream immediately. */}
             <video
               ref={videoRef}
+              aria-label="Live camera preview"
               autoPlay
               playsInline
               muted
@@ -156,7 +213,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
             )}
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex gap-3" aria-live="polite">
             {!isStreaming && !capturedImage && (
               <Button
                 onClick={() => void startCamera()}
@@ -207,11 +264,12 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
             )}
           </div>
 
-          <p className="text-sm text-muted-foreground text-center font-mono">
+          <p id="webcam-dialog-description" className="text-sm text-muted-foreground text-center font-mono">
             💀 Your shame will be immortalized forever
           </p>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

@@ -49,7 +49,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       {/* Chaotic animated background */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none">
+      <div className="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true">
         <div className="absolute top-20 left-10 text-6xl animate-pulse glitch comic-sans text-hot-pink">
           {"</>"}
         </div>
@@ -77,26 +77,28 @@ const Index = () => {
       >
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Code2 className="h-8 w-8 text-primary glitch" />
+            <Code2 className="h-8 w-8 text-primary glitch" aria-hidden="true" />
             <h1
               className="text-2xl md:text-4xl font-black text-primary chaos-text impact"
               style={{ transform: "rotate(-1deg)" }}
             >
-              <button onClick={justReload}>💩 Sh*ttyCoderAnalyzer 💩</button>
+              <button type="button" onClick={justReload} aria-label="Sh*ttyCoderAnalyzer — reload the page">💩 Sh*ttyCoderAnalyzer 💩</button>
             </h1>
           </div>
           <Button
+            asChild
             variant="ghost"
             size="icon"
             className="text-foreground hover:text-hot-pink hover-shake"
-            onClick={() =>
-              window.open(
-                "https://github.com/KrishnanKamatchi/Sh-ttyCoderAnalyzer",
-                "_blank",
-              )
-            }
           >
-            <Github className="h-6 w-6" />
+            <a
+              href="https://github.com/KrishnanKamatchi/Sh-ttyCoderAnalyzer"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View source on GitHub (opens in a new tab)"
+            >
+              <Github className="h-6 w-6" aria-hidden="true" />
+            </a>
           </Button>
         </div>
       </header>
@@ -123,7 +125,7 @@ const Index = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
                 <div
-                  className="p-6 border-4 border-hot-pink bg-card/80 hover-shake cursor-pointer rotate-broken"
+                  className="p-6 border-4 border-hot-pink bg-card/80 hover-shake rotate-broken"
                   style={{
                     boxShadow: "6px 6px 0px rgba(0,0,0,0.6)",
                     transform: "rotate(1deg)",
@@ -138,7 +140,7 @@ const Index = () => {
                   </p>
                 </div>
                 <div
-                  className="p-6 border-4 border-warning-orange bg-card/80 hover-shake cursor-pointer rotate-broken"
+                  className="p-6 border-4 border-warning-orange bg-card/80 hover-shake rotate-broken"
                   style={{
                     boxShadow: "6px 6px 0px rgba(0,0,0,0.6)",
                     transform: "rotate(-1deg)",
@@ -153,7 +155,7 @@ const Index = () => {
                   </p>
                 </div>
                 <div
-                  className="p-6 border-4 border-cyber-purple bg-card/80 hover-shake cursor-pointer rotate-broken"
+                  className="p-6 border-4 border-cyber-purple bg-card/80 hover-shake rotate-broken"
                   style={{
                     boxShadow: "6px 6px 0px rgba(0,0,0,0.6)",
                     transform: "rotate(0.5deg)",
@@ -179,7 +181,7 @@ const Index = () => {
               </Button>
 
               <div className="flex items-center justify-center gap-3 text-base text-muted-foreground font-bold comic-sans">
-                <Trophy className="h-5 w-5 text-warning-orange" />
+                <Trophy className="h-5 w-5 text-warning-orange" aria-hidden="true" />
                 <span>
                   Over 9000 (Its fake as usual) devs roasted into oblivion...
                 </span>

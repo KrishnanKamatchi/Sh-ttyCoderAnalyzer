@@ -10,7 +10,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] **Round 4 — Result card colors:** the result colors (`mystic-blue`, `toxic-red`, …) were never defined and were built with dynamic class names Tailwind can't see; add the theme colors and a static class map.
 - [x] **Round 5 — Quiz state hook:** extract `useQuiz`; fix double-click double-scoring, clear pending timers, derive max score from the questions instead of hard-coding it.
 - [x] **Round 6 — Webcam robustness:** stop the camera on unmount, correct the score on the selfie (it said `/500`), handle missing `getUserMedia`, mirror the preview.
-- [ ] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
+- [x] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
 - [ ] **Round 8 — UI/UX polish:** quiz progress bar, themed 404 page, keyboard shortcuts (A–D) for answers, safer share/clipboard flow.
 - [ ] **Round 9 — Performance & SEO:** lazy-load the webcam modal, vendor chunk split, fix the invalid `<parameter>` tag in `index.html`, add theme-color / OG tags.
 - [ ] **Round 10 — Tests:** add Vitest with unit tests for scoring and result lookup; run them in a `test` script.

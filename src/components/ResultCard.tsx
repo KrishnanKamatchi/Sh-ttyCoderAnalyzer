@@ -18,13 +18,13 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
   const colors = RESULT_COLOR_CLASSES[result.color];
 
   return (
-    <div className="w-full max-w-3xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <section aria-live="polite" aria-label="Your quiz result" className="w-full max-w-3xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <Card 
         className={cn("border-8 bg-card/90 backdrop-blur-sm rotate-broken", colors.border)}
         style={{ boxShadow: '12px 12px 0px rgba(0,0,0,0.8)' }}
       >
         <CardHeader className="text-center space-y-6 comic-sans">
-          <div className="text-9xl animate-bounce glitch">{result.emoji}</div>
+          <div className="text-9xl animate-bounce glitch" aria-hidden="true">{result.emoji}</div>
           <CardTitle className={cn("text-4xl md:text-6xl font-black chaos-text impact uppercase", colors.text)} style={{ transform: 'rotate(-2deg)' }}>
             {result.title}
           </CardTitle>
@@ -57,7 +57,7 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
               className="w-full border-4 border-cyber-purple text-cyber-purple hover:bg-cyber-purple hover:text-black font-black comic-sans text-lg h-auto py-4"
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,0.5)', transform: 'rotate(-1deg)' }}
             >
-              <Camera className="mr-2 h-6 w-6" />
+              <Camera className="mr-2 h-6 w-6" aria-hidden="true" />
               📸 Shame Selfie
             </Button>
             <Button
@@ -66,7 +66,7 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
               className="w-full border-4 border-warning-orange text-warning-orange hover:bg-warning-orange hover:text-black font-black comic-sans text-lg h-auto py-4"
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,0.5)', transform: 'rotate(1deg)' }}
             >
-              <Share2 className="mr-2 h-6 w-6" />
+              <Share2 className="mr-2 h-6 w-6" aria-hidden="true" />
               🔥 Share Roast
             </Button>
             <Button
@@ -75,12 +75,12 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
               className="w-full border-4 border-hot-pink text-hot-pink hover:bg-hot-pink hover:text-black font-black comic-sans text-lg h-auto py-4"
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,0.5)', transform: 'rotate(-0.5deg)' }}
             >
-              <RotateCcw className="mr-2 h-6 w-6" />
+              <RotateCcw className="mr-2 h-6 w-6" aria-hidden="true" />
               🔄 Try Again
             </Button>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </section>
   );
 }
