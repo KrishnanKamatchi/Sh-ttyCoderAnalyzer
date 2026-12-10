@@ -18,7 +18,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 ## Deployment
 
 - [x] Replace Vercel with a Cloudflare Worker (static assets, SPA fallback) via `wrangler.jsonc`.
-- [ ] Create the Worker, connect the Git repo, attach the custom subdomain, deploy, verify over HTTPS.
+- [x] Create the Worker, connect the Git repo, attach the custom subdomain, deploy, verify over HTTPS.
 
 ## Discovered along the way
 
@@ -29,4 +29,5 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] 404 page used light gray/blue styling that clashed with the dark theme — fixed in Round 8.
 - [x] Header logo used a blocking `alert()` before reloading — replaced with a toast in Round 8 (instant reload on the intro screen).
 - [x] `index.html` used an invalid `<parameter name="author">` tag and advertised a large Twitter card with no image — fixed in Round 9.
-- [ ] The git remote URL embeds a GitHub token in `.git/config` — rotate it and switch to a credential helper (owner action, outside the repo).
+- [x] The git remote URL embedded a (now-rejected) GitHub token in `.git/config` — remote switched to SSH and token removed; revoke the old token on GitHub.
+- [x] The zone's `*.krishnankamatchi.dev/*` route (portfolio Worker) captured the new subdomain — added a host-specific route in `wrangler.jsonc`.
