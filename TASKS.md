@@ -13,7 +13,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
 - [x] **Round 8 — UI/UX polish:** quiz progress bar, themed 404 page, keyboard shortcuts (A–D) for answers, safer share/clipboard flow.
 - [x] **Round 9 — Performance & SEO:** lazy-load the webcam modal, vendor chunk split, fix the invalid `<parameter>` tag in `index.html`, add theme-color / OG tags.
-- [ ] **Round 10 — Tests:** add Vitest with unit tests for scoring and result lookup; run them in a `test` script.
+- [x] **Round 10 — Tests:** add Vitest with unit tests for scoring and result lookup; run them in a `test` script.
 
 ## Deployment
 
