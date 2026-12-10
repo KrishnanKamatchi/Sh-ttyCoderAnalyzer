@@ -56,7 +56,7 @@ But hey, it makes you laugh — and maybe question your life choices.
 |------|------|
 | Frontend | React (Vite) |
 | Styling | TailwindCSS |
-| Deploy | Vercel |
+| Deploy | Cloudflare Workers (static assets) |
 | Extras | html2canvas, react-confetti |
 | Language | JavaScript (because we love pain) |
 | AI | Open AI (Im honest) and Grok |
@@ -72,3 +72,21 @@ git clone https://github.com/KrishnanKamatchi/Sh-ttyCoderAnalyzer.git
 cd shittycoderanalyzer
 npm install
 npm run dev
+
+---
+
+## 🛠️ Development & Deployment
+
+```bash
+npm install
+npm run dev        # Vite dev server on :8080
+npm run lint && npm run typecheck && npm test
+npm run preview    # build + serve with wrangler dev (same as production)
+npm run deploy     # build + wrangler deploy
+```
+
+Production is a Cloudflare Worker with static assets (`wrangler.jsonc`), served at
+**https://shittycoder.krishnankamatchi.dev**. Unknown paths fall back to `index.html`
+(`not_found_handling: "single-page-application"`) so client-side routes work.
+Pushes to `main` deploy automatically through Cloudflare Workers Builds
+(build command `npm run build`, deploy command `npx wrangler deploy`).

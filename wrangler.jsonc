@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Assets-only Worker: no script, Cloudflare serves the Vite build directly.
+  "name": "shittycoder",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths return index.html with 200 so React Router handles them
+    // (e.g. /anything renders the in-app 404 page).
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "shittycoder.krishnankamatchi.dev",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

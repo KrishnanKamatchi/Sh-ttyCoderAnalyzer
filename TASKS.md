@@ -17,7 +17,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 
 ## Deployment
 
-- [ ] Replace Vercel with a Cloudflare Worker (static assets, SPA fallback) via `wrangler.jsonc`.
+- [x] Replace Vercel with a Cloudflare Worker (static assets, SPA fallback) via `wrangler.jsonc`.
 - [ ] Create the Worker, connect the Git repo, attach the custom subdomain, deploy, verify over HTTPS.
 
 ## Discovered along the way
