@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { QuestionCard } from "@/components/QuestionCard";
 import { ResultCard } from "@/components/ResultCard";
-import { WebcamCapture } from "@/components/WebcamCapture";
 import { questions } from "@/data/questions";
 import { useQuiz } from "@/hooks/useQuiz";
 import { toast } from "sonner";
 import { shareText } from "@/lib/share";
 import { Code2, Github, Trophy } from "lucide-react";
+
+// The selfie modal (canvas + getUserMedia code) is only needed after the quiz,
+// so it is split into its own chunk and fetched on demand.
+const WebcamCapture = lazy(() =>
+  import("@/components/WebcamCapture").then((m) => ({ default: m.WebcamCapture })),
+);
 
 const Index = () => {
   const quiz = useQuiz(questions);
@@ -225,12 +230,14 @@ const Index = () => {
 
       {/* Webcam Modal */}
       {showWebcam && result && (
+        <Suspense fallback={null}>
         <WebcamCapture
           resultText={result.title}
           score={score}
           maxScore={maxScore}
           onClose={() => setShowWebcam(false)}
         />
+        </Suspense>
       )}
     </div>
   );

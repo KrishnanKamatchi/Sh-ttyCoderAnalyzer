@@ -9,6 +9,18 @@ export default defineConfig({
     port: 8080,
   },
   plugins: [react()],
+  build: {
+    target: "es2022",
+    rollupOptions: {
+      output: {
+        // React + router change rarely; a separate chunk keeps it cached
+        // across app deploys.
+        manualChunks: {
+          vendor: ["react", "react-dom", "react-router-dom"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
