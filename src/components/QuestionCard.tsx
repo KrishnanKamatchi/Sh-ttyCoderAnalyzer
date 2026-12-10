@@ -1,4 +1,5 @@
-import { Question } from "@/data/questions";
+import type { Question } from "@/data/questions";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,6 +8,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
+const OPTION_COLOR_ORDER = ["hot-pink", "cyber-purple", "warning-orange", "electric-blue"] as const;
+const OPTION_ROTATIONS = [1, -1, 1.5, -0.5] as const;
+
+const OPTION_COLORS = {
+  "hot-pink": {
+    border: "#FF4D8D",
+    text: "#FF4D8D",
+    bg: "rgba(255,77,141,0.12)",
+  },
+  "cyber-purple": {
+    border: "#8A5CFF",
+    text: "#8A5CFF",
+    bg: "rgba(138,92,255,0.12)",
+  },
+  "warning-orange": {
+    border: "#FF8A3D",
+    text: "#FF8A3D",
+    bg: "rgba(255,138,61,0.12)",
+  },
+  "electric-blue": {
+    border: "#3DB4FF",
+    text: "#3DB4FF",
+    bg: "rgba(61,180,255,0.12)",
+  },
+} as const;
 
 interface QuestionCardProps {
   question: Question;
@@ -24,30 +51,24 @@ export function QuestionCard({
   disabled = false,
   onAnswer,
 }: QuestionCardProps) {
-  // map your color names to actual hex / rgba or Tailwind-safe color classes
-  const colorMap: Record<string, { border: string; text: string; bg: string }> =
-    {
-      "hot-pink": {
-        border: "#FF4D8D",
-        text: "#FF4D8D",
-        bg: "rgba(255,77,141,0.12)",
-      },
-      "cyber-purple": {
-        border: "#8A5CFF",
-        text: "#8A5CFF",
-        bg: "rgba(138,92,255,0.12)",
-      },
-      "warning-orange": {
-        border: "#FF8A3D",
-        text: "#FF8A3D",
-        bg: "rgba(255,138,61,0.12)",
-      },
-      "electric-blue": {
-        border: "#3DB4FF",
-        text: "#3DB4FF",
-        bg: "rgba(61,180,255,0.12)",
-      },
+  // Keyboard shortcuts: A–D (or 1–4) pick an answer.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (disabled || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) return;
+      const key = event.key.toLowerCase();
+      const index = /^[a-d]$/.test(key) ? key.charCodeAt(0) - 97 : /^[1-4]$/.test(key) ? Number(key) - 1 : -1;
+      const option = question.options[index];
+      if (option) {
+        event.preventDefault();
+        onAnswer(option.points);
+      }
     };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disabled, question, onAnswer]);
+
+  const progress = Math.round(((currentQuestion - 1) / totalQuestions) * 100);
 
   return (
     <Card
@@ -59,7 +80,21 @@ export function QuestionCard({
       <CardHeader className="comic-sans">
         <CardDescription className="text-muted-foreground text-sm font-bold uppercase tracking-wider">
           💀 Question {currentQuestion} of {totalQuestions} 💀
+          <span className="sr-only"> — press A to D to answer</span>
         </CardDescription>
+        <div
+          role="progressbar"
+          aria-label="Quiz progress"
+          aria-valuemin={0}
+          aria-valuemax={totalQuestions}
+          aria-valuenow={currentQuestion - 1}
+          className="h-3 w-full border-2 border-foreground/60 bg-muted overflow-hidden"
+        >
+          <div
+            className="h-full bg-hot-pink transition-[width] duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
         <CardTitle
           id={`question-${question.id}-title`}
           className="text-2xl md:text-4xl font-black text-primary chaos-text impact"
@@ -71,15 +106,7 @@ export function QuestionCard({
 
       <CardContent className="space-y-4">
         {question.options.map((option, index) => {
-          const colors = [
-            "hot-pink",
-            "cyber-purple",
-            "warning-orange",
-            "electric-blue",
-          ];
-          const rotation = [1, -1, 1.5, -0.5];
-          const colorKey = colors[index % colors.length];
-          const colorVals = colorMap[colorKey];
+          const colorVals = OPTION_COLORS[OPTION_COLOR_ORDER[index % OPTION_COLOR_ORDER.length]];
 
           const itemKey = `${question.id}-${index}`;
 
@@ -96,7 +123,7 @@ export function QuestionCard({
               variant="outline"
               className={`w-full text-left justify-start h-auto p-3 md:p-4 border-4 hover-shake transition-all group comic-sans font-bold text-sm md:text-base`}
               style={{
-                transform: `rotate(${rotation[index % 4]}deg)`,
+                transform: `rotate(${OPTION_ROTATIONS[index % OPTION_ROTATIONS.length]}deg)`,
                 boxShadow: "4px 4px 0px rgba(0,0,0,0.5)",
                 borderColor: colorVals.border,
                 minHeight: 56,
@@ -118,6 +145,9 @@ export function QuestionCard({
             </Button>
           );
         })}
+        <p className="hidden md:block pt-2 text-center text-xs text-muted-foreground font-bold comic-sans">
+          Pro tip: smash A / B / C / D on your keyboard like the keyboard warrior you are ⌨️
+        </p>
       </CardContent>
     </Card>
   );

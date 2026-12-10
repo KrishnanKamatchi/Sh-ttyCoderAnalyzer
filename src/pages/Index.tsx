@@ -6,6 +6,7 @@ import { WebcamCapture } from "@/components/WebcamCapture";
 import { questions } from "@/data/questions";
 import { useQuiz } from "@/hooks/useQuiz";
 import { toast } from "sonner";
+import { shareText } from "@/lib/share";
 import { Code2, Github, Trophy } from "lucide-react";
 
 const Index = () => {
@@ -24,26 +25,20 @@ const Index = () => {
   };
 
   const justReload = () => {
-    alert(
-      "You are a f**king idiot... Your shit is gonna lost in the abyss...!",
-    );
-    window.location.reload();
+    if (quiz.phase === "intro") {
+      window.location.reload();
+      return;
+    }
+    toast.warning("You f**king idiot... your progress is gonna be lost in the abyss!");
+    window.setTimeout(() => window.location.reload(), 1500);
   };
 
-  const shareResult = () => {
-    if (result) {
-      const text = `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${result.title}! 💩🔥\n\nTake the test: ${window.location.href}`;
-
-      if (navigator.share) {
-        navigator.share({ text }).catch(() => {
-          navigator.clipboard.writeText(text);
-          toast.success("Copied to clipboard! Share your shame! 📋");
-        });
-      } else {
-        navigator.clipboard.writeText(text);
-        toast.success("Copied to clipboard! Share your shame! 📋");
-      }
-    }
+  const shareResult = async () => {
+    if (!result) return;
+    const text = `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${result.title}! 💩🔥\n\nTake the test: ${window.location.origin}`;
+    const outcome = await shareText(text);
+    if (outcome === "copied") toast.success("Copied to clipboard! Share your shame! 📋");
+    if (outcome === "failed") toast.error("Couldn't share or copy. Screenshot it like a caveman. 📸");
   };
 
   return (
@@ -206,7 +201,7 @@ const Index = () => {
               maxScore={maxScore}
               onRestart={restartQuiz}
               onCapture={() => setShowWebcam(true)}
-              onShare={shareResult}
+              onShare={() => void shareResult()}
             />
           )}
         </div>

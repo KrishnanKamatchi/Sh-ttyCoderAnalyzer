@@ -11,7 +11,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] **Round 5 — Quiz state hook:** extract `useQuiz`; fix double-click double-scoring, clear pending timers, derive max score from the questions instead of hard-coding it.
 - [x] **Round 6 — Webcam robustness:** stop the camera on unmount, correct the score on the selfie (it said `/500`), handle missing `getUserMedia`, mirror the preview.
 - [x] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
-- [ ] **Round 8 — UI/UX polish:** quiz progress bar, themed 404 page, keyboard shortcuts (A–D) for answers, safer share/clipboard flow.
+- [x] **Round 8 — UI/UX polish:** quiz progress bar, themed 404 page, keyboard shortcuts (A–D) for answers, safer share/clipboard flow.
 - [ ] **Round 9 — Performance & SEO:** lazy-load the webcam modal, vendor chunk split, fix the invalid `<parameter>` tag in `index.html`, add theme-color / OG tags.
 - [ ] **Round 10 — Tests:** add Vitest with unit tests for scoring and result lookup; run them in a `test` script.
 
@@ -26,6 +26,6 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] Result colors were undefined, so result cards had no border/title color — fixed in Round 4.
 - [x] Answer buttons could be double-clicked within the 300 ms advance delay, scoring twice — fixed in Round 5.
 - [x] Webcam "Retake" acquired a new stream before the `<video>` re-mounted, so it was never attached and the camera stayed on — fixed in Round 6.
-- [ ] 404 page uses light gray/blue styling that clashes with the dark theme (Round 8).
-- [ ] Header logo uses a blocking `alert()` before reloading (Round 8: replace with a non-blocking toast).
+- [x] 404 page used light gray/blue styling that clashed with the dark theme — fixed in Round 8.
+- [x] Header logo used a blocking `alert()` before reloading — replaced with a toast in Round 8 (instant reload on the intro screen).
 - [ ] The git remote URL embeds a GitHub token in `.git/config` — rotate it and switch to a credential helper (owner action, outside the repo).
