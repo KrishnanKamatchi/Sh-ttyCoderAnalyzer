@@ -75,14 +75,7 @@ export function QuestionCard({
           const colorKey = colors[index % colors.length];
           const colorVals = colorMap[colorKey];
 
-          // create a stable key: prefer question.id, fallback to a short sanitized question string
-          const qKey =
-            (question as Question).id ??
-            question.question
-              .slice(0, 40)
-              .replace(/\s+/g, "-")
-              .replace(/[^a-zA-Z0-9-_]/g, "");
-          const itemKey = `${qKey}-${index}`;
+          const itemKey = `${question.id}-${index}`;
 
           return (
             <Button
@@ -90,7 +83,7 @@ export function QuestionCard({
               onClick={(e) => {
                 onAnswer(option.points);
                 // remove focus so :focus styles don't persist into the next render
-                (e.currentTarget as HTMLButtonElement).blur();
+                e.currentTarget.blur();
               }}
               variant="outline"
               className={`w-full text-left justify-start h-auto p-3 md:p-4 border-4 hover-shake transition-all group comic-sans font-bold text-sm md:text-base`}

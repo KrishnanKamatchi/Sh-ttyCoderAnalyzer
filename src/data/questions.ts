@@ -1,13 +1,15 @@
-export interface Question {
-  id: number;
-  question: string;
-  options: {
-    text: string;
-    points: number;
-  }[];
+export interface AnswerOption {
+  readonly text: string;
+  readonly points: number;
 }
 
-export const questions: Question[] = [
+export interface Question {
+  readonly id: number;
+  readonly question: string;
+  readonly options: readonly AnswerOption[];
+}
+
+export const questions: readonly Question[] = [
   {
     id: 1,
     question: "💻 What's your go-to when your code f*cks up big time?",

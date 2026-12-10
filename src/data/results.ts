@@ -1,14 +1,24 @@
+export const RESULT_COLORS = [
+  "mystic-blue",
+  "slime-green",
+  "neon-purple",
+  "rage-orange",
+  "toxic-red",
+] as const;
+
+export type ResultColor = (typeof RESULT_COLORS)[number];
+
 export interface Result {
-  minScore: number;
-  maxScore: number;
-  title: string;
-  description: string;
-  roast: string;
-  emoji: string;
-  color: string;
+  readonly minScore: number;
+  readonly maxScore: number;
+  readonly title: string;
+  readonly description: string;
+  readonly roast: string;
+  readonly emoji: string;
+  readonly color: ResultColor;
 }
 
-export const results: Result[] = [
+export const results: readonly Result[] = [
   {
     minScore: 0,
     maxScore: 120,
@@ -64,7 +74,7 @@ export const results: Result[] = [
 
 export function getResult(score: number): Result {
   return (
-    results.find((r) => score >= r.minScore && score <= r.maxScore) ||
+    results.find((r) => score >= r.minScore && score <= r.maxScore) ??
     results[results.length - 1]
   );
 }
