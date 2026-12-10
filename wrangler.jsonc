@@ -13,6 +13,12 @@
     {
       "pattern": "shittycoder.krishnankamatchi.dev",
       "custom_domain": true
+    },
+    // The zone has a wildcard route (*.krishnankamatchi.dev/* -> portfolio)
+    // that otherwise captures this host; a more specific route wins.
+    {
+      "pattern": "shittycoder.krishnankamatchi.dev/*",
+      "zone_name": "krishnankamatchi.dev"
     }
   ],
   "workers_dev": true,
