@@ -4,42 +4,23 @@ import { QuestionCard } from "@/components/QuestionCard";
 import { ResultCard } from "@/components/ResultCard";
 import { WebcamCapture } from "@/components/WebcamCapture";
 import { questions } from "@/data/questions";
-import { getResult } from "@/data/results";
+import { useQuiz } from "@/hooks/useQuiz";
 import { toast } from "sonner";
 import { Code2, Github, Trophy } from "lucide-react";
 
 const Index = () => {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
-  const [score, setScore] = useState(0);
+  const quiz = useQuiz(questions);
+  const { score, maxScore, result } = quiz;
   const [showWebcam, setShowWebcam] = useState(false);
 
-  const isStarted = currentQuestionIndex >= 0;
-  const isComplete = currentQuestionIndex >= questions.length;
-  const result = isComplete ? getResult(score) : null;
-
   const startQuiz = () => {
-    setCurrentQuestionIndex(0);
-    setScore(0);
+    quiz.start();
     toast.success("Let's see how sh*tty you really are! 🎮");
   };
 
-  const handleAnswer = (points: number) => {
-    setScore((prev) => prev + points);
-
-    if (currentQuestionIndex < questions.length - 1) {
-      setTimeout(() => {
-        setCurrentQuestionIndex((prev) => prev + 1);
-      }, 300);
-    } else {
-      setTimeout(() => {
-        setCurrentQuestionIndex(questions.length);
-      }, 300);
-    }
-  };
-
   const restartQuiz = () => {
-    setCurrentQuestionIndex(-1);
-    setScore(0);
+    setShowWebcam(false);
+    quiz.restart();
   };
 
   const justReload = () => {
@@ -51,7 +32,7 @@ const Index = () => {
 
   const shareResult = () => {
     if (result) {
-      const text = `I scored ${score}/600 on the Sh*tty Coder Analyzer! I'm a ${result.title}! 💩🔥\n\nTake the test: ${window.location.href}`;
+      const text = `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${result.title}! 💩🔥\n\nTake the test: ${window.location.href}`;
 
       if (navigator.share) {
         navigator.share({ text }).catch(() => {
@@ -123,7 +104,7 @@ const Index = () => {
       {/* Main content */}
       <main className="container mx-auto px-4 py-8 md:py-16 relative z-10">
         <div className="flex flex-col items-center space-y-8">
-          {!isStarted && (
+          {quiz.phase === "intro" && (
             <div className="w-full max-w-3xl space-y-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className="space-y-6">
                 <h2
@@ -206,19 +187,21 @@ const Index = () => {
             </div>
           )}
 
-          {isStarted && !isComplete && (
+          {quiz.currentQuestion && (
             <QuestionCard
-              question={questions[currentQuestionIndex]}
-              currentQuestion={currentQuestionIndex + 1}
-              totalQuestions={questions.length}
-              onAnswer={handleAnswer}
+              question={quiz.currentQuestion}
+              currentQuestion={quiz.questionIndex + 1}
+              totalQuestions={quiz.totalQuestions}
+              disabled={quiz.isAdvancing}
+              onAnswer={quiz.answer}
             />
           )}
 
-          {isComplete && result && (
+          {result && (
             <ResultCard
               result={result}
               score={score}
+              maxScore={maxScore}
               onRestart={restartQuiz}
               onCapture={() => setShowWebcam(true)}
               onShare={shareResult}
@@ -248,6 +231,7 @@ const Index = () => {
         <WebcamCapture
           resultText={result.title}
           score={score}
+          maxScore={maxScore}
           onClose={() => setShowWebcam(false)}
         />
       )}

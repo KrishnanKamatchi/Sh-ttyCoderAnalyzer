@@ -7,10 +7,11 @@ import { toast } from "sonner";
 interface WebcamCaptureProps {
   resultText: string;
   score: number;
+  maxScore: number;
   onClose: () => void;
 }
 
-export function WebcamCapture({ resultText, score, onClose }: WebcamCaptureProps) {
+export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -62,7 +63,7 @@ export function WebcamCapture({ resultText, score, onClose }: WebcamCaptureProps
         ctx.textAlign = "center";
         ctx.fillText(resultText, canvas.width / 2, canvas.height - 80);
         ctx.font = "20px 'Courier New'";
-        ctx.fillText(`Score: ${score}/500`, canvas.width / 2, canvas.height - 50);
+        ctx.fillText(`Score: ${score}/${maxScore}`, canvas.width / 2, canvas.height - 50);
         ctx.font = "16px 'Courier New'";
         ctx.fillStyle = "#ffff00";
         ctx.fillText("Sh*ttyCoderAnalyzer.dev", canvas.width / 2, canvas.height - 20);
@@ -73,7 +74,7 @@ export function WebcamCapture({ resultText, score, onClose }: WebcamCaptureProps
         toast.success("Shame captured successfully! 📸");
       }
     }
-  }, [resultText, score, stopCamera]);
+  }, [resultText, score, maxScore, stopCamera]);
 
   const downloadImage = useCallback(() => {
     if (capturedImage) {

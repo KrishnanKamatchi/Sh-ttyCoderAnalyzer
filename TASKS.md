@@ -8,7 +8,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] **Round 2 — Lint & tooling hardening:** enable unused-variable checks, add `typecheck` script, ESM tailwind config, Node engine pin.
 - [x] **Round 3 — Strict TypeScript:** turn on `strict`, type result colors as a union, remove unsafe casts and non-null assertions.
 - [x] **Round 4 — Result card colors:** the result colors (`mystic-blue`, `toxic-red`, …) were never defined and were built with dynamic class names Tailwind can't see; add the theme colors and a static class map.
-- [ ] **Round 5 — Quiz state hook:** extract `useQuiz`; fix double-click double-scoring, clear pending timers, derive max score from the questions instead of hard-coding it.
+- [x] **Round 5 — Quiz state hook:** extract `useQuiz`; fix double-click double-scoring, clear pending timers, derive max score from the questions instead of hard-coding it.
 - [ ] **Round 6 — Webcam robustness:** stop the camera on unmount, correct the score on the selfie (it said `/500`), handle missing `getUserMedia`, mirror the preview.
 - [ ] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
 - [ ] **Round 8 — UI/UX polish:** quiz progress bar, themed 404 page, keyboard shortcuts (A–D) for answers, safer share/clipboard flow.
@@ -22,3 +22,9 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 
 ## Discovered along the way
 
+- [x] Lint was already failing on `main` before any changes (3 errors) — fixed in Round 1.
+- [x] Result colors were undefined, so result cards had no border/title color — fixed in Round 4.
+- [x] Answer buttons could be double-clicked within the 300 ms advance delay, scoring twice — fixed in Round 5.
+- [ ] 404 page uses light gray/blue styling that clashes with the dark theme (Round 8).
+- [ ] Header logo uses a blocking `alert()` before reloading (Round 8: replace with a non-blocking toast).
+- [ ] The git remote URL embeds a GitHub token in `.git/config` — rotate it and switch to a credential helper (owner action, outside the repo).

@@ -12,6 +12,8 @@ interface QuestionCardProps {
   question: Question;
   currentQuestion: number;
   totalQuestions: number;
+  /** Ignore input while the quiz is advancing to the next question. */
+  disabled?: boolean;
   onAnswer: (points: number) => void;
 }
 
@@ -19,6 +21,7 @@ export function QuestionCard({
   question,
   currentQuestion,
   totalQuestions,
+  disabled = false,
   onAnswer,
 }: QuestionCardProps) {
   // map your color names to actual hex / rgba or Tailwind-safe color classes
@@ -80,6 +83,7 @@ export function QuestionCard({
           return (
             <Button
               key={itemKey}
+              disabled={disabled}
               onClick={(e) => {
                 onAnswer(option.points);
                 // remove focus so :focus styles don't persist into the next render

@@ -8,12 +8,13 @@ import { RESULT_COLOR_CLASSES } from "@/lib/result-styles";
 interface ResultCardProps {
   result: Result;
   score: number;
+  maxScore: number;
   onRestart: () => void;
   onCapture: () => void;
   onShare: () => void;
 }
 
-export function ResultCard({ result, score, onRestart, onCapture, onShare }: ResultCardProps) {
+export function ResultCard({ result, score, maxScore, onRestart, onCapture, onShare }: ResultCardProps) {
   const colors = RESULT_COLOR_CLASSES[result.color];
 
   return (
@@ -28,7 +29,7 @@ export function ResultCard({ result, score, onRestart, onCapture, onShare }: Res
             {result.title}
           </CardTitle>
           <CardDescription className="text-3xl text-foreground font-black comic-sans" style={{ textShadow: '2px 2px 0px rgba(0,0,0,0.5)' }}>
-            💀 Score: {score} / 600 💀
+            💀 Score: {score} / {maxScore} 💀
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
