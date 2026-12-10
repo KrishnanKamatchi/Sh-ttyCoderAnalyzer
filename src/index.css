@@ -46,6 +46,13 @@ All colors MUST be HSL.
         --electric-blue: 200 100% 60%;
         --puke-green: 80 60% 50%;
 
+        /* Result archetype colors */
+        --mystic-blue: 215 100% 62%;
+        --slime-green: 110 75% 50%;
+        --neon-purple: 285 100% 65%;
+        --rage-orange: 18 100% 55%;
+        --toxic-red: 355 95% 55%;
+
         /* Gradients */
         --gradient-chaos: linear-gradient(
             135deg,

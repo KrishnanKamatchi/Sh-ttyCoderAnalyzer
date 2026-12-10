@@ -54,6 +54,11 @@ export default {
         "angry-red": "hsl(var(--angry-red))",
         "electric-blue": "hsl(var(--electric-blue))",
         "puke-green": "hsl(var(--puke-green))",
+        "mystic-blue": "hsl(var(--mystic-blue) / <alpha-value>)",
+        "slime-green": "hsl(var(--slime-green) / <alpha-value>)",
+        "neon-purple": "hsl(var(--neon-purple) / <alpha-value>)",
+        "rage-orange": "hsl(var(--rage-orange) / <alpha-value>)",
+        "toxic-red": "hsl(var(--toxic-red) / <alpha-value>)",
       },
       borderRadius: {
         lg: "var(--radius)",

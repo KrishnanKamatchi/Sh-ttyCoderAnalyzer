@@ -7,7 +7,7 @@ Each round must leave `npm run build` and `npm run lint` passing, and is committ
 - [x] **Round 1 — Dead code & dependencies:** remove unused shadcn/ui components, hooks and npm packages; drop stale `bun.lockb` and `App.css`; fix the lint errors that were already failing.
 - [x] **Round 2 — Lint & tooling hardening:** enable unused-variable checks, add `typecheck` script, ESM tailwind config, Node engine pin.
 - [x] **Round 3 — Strict TypeScript:** turn on `strict`, type result colors as a union, remove unsafe casts and non-null assertions.
-- [ ] **Round 4 — Result card colors:** the result colors (`mystic-blue`, `toxic-red`, …) were never defined and were built with dynamic class names Tailwind can't see; add the theme colors and a static class map.
+- [x] **Round 4 — Result card colors:** the result colors (`mystic-blue`, `toxic-red`, …) were never defined and were built with dynamic class names Tailwind can't see; add the theme colors and a static class map.
 - [ ] **Round 5 — Quiz state hook:** extract `useQuiz`; fix double-click double-scoring, clear pending timers, derive max score from the questions instead of hard-coding it.
 - [ ] **Round 6 — Webcam robustness:** stop the camera on unmount, correct the score on the selfie (it said `/500`), handle missing `getUserMedia`, mirror the preview.
 - [ ] **Round 7 — Accessibility:** dialog semantics + Escape + focus for the webcam modal, labels on icon buttons, `prefers-reduced-motion`, decorative elements hidden from screen readers.
