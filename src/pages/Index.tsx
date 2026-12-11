@@ -61,14 +61,21 @@ const Index = () => {
   const onEggUnlock = useCallback(() => {
     setShowWebcam(false);
     setShowShare(false);
+    setPoopTaps(0);
     unlockBoss();
     window.scrollTo({ top: 0, behavior: "smooth" });
     toast.success("😉 You found it, you sneaky little sh#t. FINAL BOSS UNLOCKED. 👑", { duration: 5000 });
   }, [unlockBoss]);
-  const onEggProgress = useCallback((taps: number) => {
-    if (taps === 3) toast("💩 …the poop noticed you.");
-    if (taps === SECRET_TAPS - 2) toast("💩🔥 It's getting warm. Don't stop.");
-  }, []);
+  // Shown next to the poop, not as a toast: on phones toasts sit at the
+  // bottom of the screen right on top of the footer and swallow the taps.
+  const [poopTaps, setPoopTaps] = useState(0);
+  const onEggProgress = useCallback((taps: number) => setPoopTaps(taps), []);
+  const poopHint =
+    poopTaps >= SECRET_TAPS - 2
+      ? "🔥 it's getting warm, don't stop"
+      : poopTaps >= 3
+        ? "👀 …the poop noticed you"
+        : "";
   const tapPoop = useEasterEgg(onEggUnlock, onEggProgress);
 
   const shareMessage = outcome?.boss
@@ -257,12 +264,16 @@ const Index = () => {
               type="button"
               onClick={tapPoop}
               aria-label="Poop"
-              className="inline-block active:scale-125 transition-transform cursor-default"
+              className="inline-block px-1 active:scale-125 transition-transform cursor-default select-none"
+              style={{ touchAction: "manipulation", scale: poopTaps > 0 ? `${1 + poopTaps * 0.12}` : undefined }}
             >
               💩
             </button>{" "}
             by devs, for devs. No f*cks given. No feelings spared.
             18+ only. 🔥
+          </p>
+          <p aria-live="polite" className="h-5 mt-1 text-sm font-black text-warning-orange comic-sans">
+            {poopHint}
           </p>
         </div>
       </footer>
