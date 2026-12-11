@@ -120,6 +120,25 @@ export const secretResults = {
   },
 } as const satisfies Record<string, Result>;
 
+/** Only reachable through the easter egg: the one and only 100% result. */
+export const finalBoss: Result = {
+  minScore: 0,
+  maxScore: 600,
+  title: "👑 FINAL BOSS: Sneaky Little Sh#t",
+  description: "100% complete. You found the secret, you sneaky little sh#t 😉",
+  roasts: [
+    "Well, well, well. Look who went digging through the walls like a f*cking raccoon in a server room. You didn't answer questions, you hunted for cheat codes, which tells us EVERYTHING about how you write software: skip the docs, poke the weird thing, pray it does something cool. Your codebase is 40% clever hacks and 60% 'don't touch that, it works and nobody knows why'. You're the dev who reads the minified source to find the hidden API, ships it on a Friday, and then gaslights the on-call engineer into thinking it was always there. Every senior who ever reviewed your PR aged five years and started a farm. You're not a sh*tty coder. You're the FINAL BOSS of sh*tty coders: the one the rest of them pray to when prod is on fire. Congrats, you magnificent menace. Now close the tab and go break something important. 👑💀🔥",
+  ],
+  emoji: "👑",
+  color: "toxic-red",
+};
+
+/**
+ * Normal play can never reach full marks: the score is capped this many
+ * points below the maximum. Only the easter egg awards 100%.
+ */
+export const FULL_MARKS_GAP = 20;
+
 /** Rare random bonus roasts. */
 export const cursedDrops: readonly string[] = [
   "☠️ CURSED DROP: Your git blame now just says 'why'.",
@@ -148,6 +167,10 @@ export interface Outcome {
   readonly drop: string | null;
   /** True when a hidden pattern result was unlocked. */
   readonly secret: boolean;
+  /** True for the easter-egg final boss (the only 100% result). */
+  readonly boss: boolean;
+  /** True when the raw score hit full marks and was capped. */
+  readonly capped: boolean;
   /** The answers as letters, e.g. "ABDC…". */
   readonly pattern: string;
   /** Stable hash of the answers, used to seed the share card. */
@@ -170,6 +193,7 @@ export function resolveOutcome(
   answers: readonly number[],
   score: number,
   random: () => number = Math.random,
+  capped = false,
 ): Outcome {
   const secret = secretFor(answers);
   const result = secret ?? getResult(score);
@@ -179,7 +203,28 @@ export function resolveOutcome(
     roast: pickBy(result.roasts, patternHash(answers, "roast")),
     drop: random() < CURSED_DROP_CHANCE ? pickBy(cursedDrops, Math.floor(random() * 1e9)) : null,
     secret: secret !== null,
+    boss: false,
+    capped,
     pattern: answerLetters(answers),
     seed,
+  };
+}
+
+/** Cap a normal quiz score so it can never reach full marks. */
+export function capScore(score: number, maxScore: number): number {
+  return Math.min(score, Math.max(0, maxScore - FULL_MARKS_GAP));
+}
+
+/** The easter-egg outcome. */
+export function bossOutcome(): Outcome {
+  return {
+    result: finalBoss,
+    roast: finalBoss.roasts[0],
+    drop: null,
+    secret: true,
+    boss: true,
+    capped: false,
+    pattern: "🥚 EASTER EGG",
+    seed: 0xb055,
   };
 }

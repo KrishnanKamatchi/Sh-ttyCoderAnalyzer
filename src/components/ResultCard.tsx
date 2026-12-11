@@ -25,7 +25,24 @@ export function ResultCard({ outcome, score, maxScore, onRestart, onCapture, onS
         style={{ boxShadow: '12px 12px 0px rgba(0,0,0,0.8)' }}
       >
         <CardHeader className="text-center space-y-6 comic-sans">
-          {outcome.secret && (
+          {outcome.boss && (
+            <div className="space-y-3">
+              <p className="mx-auto w-fit bg-yellow-300 text-black impact uppercase px-4 py-2 text-xl md:text-3xl border-4 border-black" style={{ boxShadow: "6px 6px 0 rgba(0,0,0,0.9)", rotate: "-2deg" }}>
+                🏆 Final Boss Defeated — 100% Complete 🏆
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Completion"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={100}
+                className="mx-auto h-5 w-full max-w-md border-2 border-foreground bg-muted overflow-hidden"
+              >
+                <div className="h-full w-full" style={{ background: "repeating-linear-gradient(45deg, #fde047 0 10px, hsl(var(--warning-orange)) 10px 20px)" }} />
+              </div>
+            </div>
+          )}
+          {outcome.secret && !outcome.boss && (
             <p className="mx-auto w-fit alarm text-black impact uppercase px-3 py-1 text-lg">
               🔓 Secret result unlocked
             </p>
@@ -35,8 +52,13 @@ export function ResultCard({ outcome, score, maxScore, onRestart, onCapture, onS
             {result.title}
           </CardTitle>
           <CardDescription className="text-3xl text-foreground font-black comic-sans" style={{ textShadow: '2px 2px 0px rgba(0,0,0,0.5)' }}>
-            💀 Score: {score} / {maxScore} 💀
+            {outcome.boss ? "👑" : "💀"} Score: {score} / {maxScore} {outcome.boss ? "(100%) 👑" : "💀"}
           </CardDescription>
+          {outcome.capped && (
+            <p className="text-sm font-bold text-warning-orange">
+              You maxed every answer… and still don't get full marks. Nobody does. 580 is the ceiling for mortals. 😈
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-8">
           <div className="space-y-6 text-center">
@@ -51,7 +73,7 @@ export function ResultCard({ outcome, score, maxScore, onRestart, onCapture, onS
               }}
             >
               <p className="text-lg md:text-xl text-foreground font-bold comic-sans leading-relaxed">
-                🔥💀🔥 <span className="font-black uppercase impact">GET F*CKING ROASTED:</span> {outcome.roast}
+                🔥💀🔥 <span className="font-black uppercase impact">{outcome.boss ? "👑 FINAL BOSS ROAST:" : "GET F*CKING ROASTED:"}</span> {outcome.roast}
               </p>
             </div>
             {outcome.drop && (
@@ -66,8 +88,15 @@ export function ResultCard({ outcome, score, maxScore, onRestart, onCapture, onS
               </div>
             )}
             <p className="text-xs text-muted-foreground font-mono">
-              Your answer pattern: {outcome.pattern} — same answers, same roast. 😈
+              {outcome.boss
+                ? "Unlocked via 🥚 easter egg. Don't tell anyone. Or do. We know who you are. 😉"
+                : `Your answer pattern: ${outcome.pattern} — same answers, same roast. 😈`}
             </p>
+            {!outcome.boss && (
+              <p className="text-xs text-muted-foreground/70 comic-sans italic">
+                🤫 Rumor says 100% is impossible… unless the 💩 downstairs likes you.
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-8">

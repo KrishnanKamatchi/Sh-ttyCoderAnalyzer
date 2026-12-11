@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Question } from "@/data/questions";
-import { resolveOutcome, type Outcome } from "@/data/results";
+import { bossOutcome, capScore, resolveOutcome, type Outcome } from "@/data/results";
 import { getMaxScore } from "@/lib/scoring";
 
 /** Delay before advancing, so the clicked answer's feedback is visible. */
@@ -25,6 +25,8 @@ export interface QuizState {
   /** Answer the current question with the option at this index. */
   answer: (optionIndex: number) => void;
   restart: () => void;
+  /** Jump straight to the easter-egg final boss (the only 100% result). */
+  unlockBoss: () => void;
 }
 
 export function useQuiz(questions: readonly Question[]): QuizState {
@@ -53,10 +55,12 @@ export function useQuiz(questions: readonly Question[]): QuizState {
   const totalQuestions = questions.length;
   const maxScore = useMemo(() => getMaxScore(questions), [questions]);
 
-  const score = useMemo(
+  const rawScore = useMemo(
     () => answers.reduce((sum, a, i) => sum + (questions[i]?.options[a]?.points ?? 0), 0),
     [answers, questions],
   );
+  // Full marks are reserved for the easter egg.
+  const score = outcome?.boss ? maxScore : capScore(rawScore, maxScore);
 
   const questionIndex = started ? answers.length : -1;
   const phase: QuizPhase = !started ? "intro" : outcome ? "complete" : "question";
@@ -74,6 +78,12 @@ export function useQuiz(questions: readonly Question[]): QuizState {
 
   const start = useCallback(() => reset(true), [reset]);
   const restart = useCallback(() => reset(false), [reset]);
+
+  const unlockBoss = useCallback(() => {
+    clearTimer();
+    setStarted(true);
+    setOutcome(bossOutcome());
+  }, [clearTimer]);
 
   const answer = useCallback(
     (optionIndex: number) => {
@@ -94,7 +104,8 @@ export function useQuiz(questions: readonly Question[]): QuizState {
         setIsAdvancing(false);
         if (next.length >= questions.length) {
           const total = next.reduce((sum, a, i) => sum + questions[i].options[a].points, 0);
-          setOutcome(resolveOutcome(next, total));
+          const max = getMaxScore(questions);
+          setOutcome(resolveOutcome(next, capScore(total, max), Math.random, total >= max));
         }
       }, ADVANCE_DELAY_MS);
     },
@@ -114,5 +125,6 @@ export function useQuiz(questions: readonly Question[]): QuizState {
     start,
     answer,
     restart,
+    unlockBoss,
   };
 }
