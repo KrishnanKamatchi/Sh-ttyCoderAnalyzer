@@ -1,4 +1,4 @@
-import { Result } from "@/data/results";
+import type { Outcome } from "@/data/results";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Share2, Camera, RotateCcw } from "lucide-react";
@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { RESULT_COLOR_CLASSES } from "@/lib/result-styles";
 
 interface ResultCardProps {
-  result: Result;
+  outcome: Outcome;
   score: number;
   maxScore: number;
   onRestart: () => void;
@@ -14,7 +14,8 @@ interface ResultCardProps {
   onShare: () => void;
 }
 
-export function ResultCard({ result, score, maxScore, onRestart, onCapture, onShare }: ResultCardProps) {
+export function ResultCard({ outcome, score, maxScore, onRestart, onCapture, onShare }: ResultCardProps) {
+  const { result } = outcome;
   const colors = RESULT_COLOR_CLASSES[result.color];
 
   return (
@@ -24,6 +25,11 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
         style={{ boxShadow: '12px 12px 0px rgba(0,0,0,0.8)' }}
       >
         <CardHeader className="text-center space-y-6 comic-sans">
+          {outcome.secret && (
+            <p className="mx-auto w-fit alarm text-black impact uppercase px-3 py-1 text-lg">
+              🔓 Secret result unlocked
+            </p>
+          )}
           <div className="text-9xl animate-bounce glitch" aria-hidden="true">{result.emoji}</div>
           <CardTitle className={cn("text-4xl md:text-6xl font-black chaos-text impact uppercase", colors.text)} style={{ transform: 'rotate(-2deg)' }}>
             {result.title}
@@ -45,9 +51,23 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
               }}
             >
               <p className="text-lg md:text-xl text-foreground font-bold comic-sans leading-relaxed">
-                🔥💀🔥 <span className="font-black uppercase impact">GET F*CKING ROASTED:</span> {result.roast}
+                🔥💀🔥 <span className="font-black uppercase impact">GET F*CKING ROASTED:</span> {outcome.roast}
               </p>
             </div>
+            {outcome.drop && (
+              <div
+                className="p-5 border-4 border-angry-red bg-black"
+                style={{ boxShadow: "6px 6px 0px rgba(0,0,0,0.6)", rotate: "1deg" }}
+              >
+                <p className="text-xs font-black uppercase tracking-widest text-warning-orange">
+                  ⚡ Rare random drop — you got unlucky ⚡
+                </p>
+                <p className="mt-2 text-lg md:text-xl text-angry-red font-black comic-sans">{outcome.drop}</p>
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground font-mono">
+              Your answer pattern: {outcome.pattern} — same answers, same roast. 😈
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-8">
@@ -67,7 +87,7 @@ export function ResultCard({ result, score, maxScore, onRestart, onCapture, onSh
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,0.5)', transform: 'rotate(1deg)' }}
             >
               <Share2 className="mr-2 h-6 w-6" aria-hidden="true" />
-              🔥 Share Roast
+              🪪 Share My ID Card
             </Button>
             <Button
               onClick={onRestart}

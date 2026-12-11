@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Question } from "@/data/questions";
-import { getResult, type Result } from "@/data/results";
+import { resolveOutcome, type Outcome } from "@/data/results";
 import { getMaxScore } from "@/lib/scoring";
 
 /** Delay before advancing, so the clicked answer's feedback is visible. */
@@ -14,24 +14,29 @@ export interface QuizState {
   questionIndex: number;
   currentQuestion: Question | null;
   totalQuestions: number;
+  /** Option index picked for each answered question. */
+  answers: readonly number[];
   score: number;
   maxScore: number;
-  result: Result | null;
+  outcome: Outcome | null;
   /** True while waiting to advance; further answers are ignored. */
   isAdvancing: boolean;
   start: () => void;
-  answer: (points: number) => void;
+  /** Answer the current question with the option at this index. */
+  answer: (optionIndex: number) => void;
   restart: () => void;
 }
 
 export function useQuiz(questions: readonly Question[]): QuizState {
-  const [questionIndex, setQuestionIndex] = useState(-1);
-  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<readonly number[]>([]);
+  const [started, setStarted] = useState(false);
   const [isAdvancing, setIsAdvancing] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
 
-  // Ref mirrors isAdvancing synchronously so two clicks in the same frame
-  // can't both score before React re-renders.
+  // Refs mirror state synchronously so two clicks in the same frame can't
+  // both score before React re-renders.
   const lockRef = useRef(false);
+  const answersRef = useRef<readonly number[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = useCallback(() => {
@@ -48,36 +53,52 @@ export function useQuiz(questions: readonly Question[]): QuizState {
   const totalQuestions = questions.length;
   const maxScore = useMemo(() => getMaxScore(questions), [questions]);
 
-  const phase: QuizPhase =
-    questionIndex < 0 ? "intro" : questionIndex >= totalQuestions ? "complete" : "question";
+  const score = useMemo(
+    () => answers.reduce((sum, a, i) => sum + (questions[i]?.options[a]?.points ?? 0), 0),
+    [answers, questions],
+  );
 
-  const start = useCallback(() => {
-    clearTimer();
-    setScore(0);
-    setQuestionIndex(0);
-  }, [clearTimer]);
+  const questionIndex = started ? answers.length : -1;
+  const phase: QuizPhase = !started ? "intro" : outcome ? "complete" : "question";
 
-  const restart = useCallback(() => {
-    clearTimer();
-    setScore(0);
-    setQuestionIndex(-1);
-  }, [clearTimer]);
+  const reset = useCallback(
+    (begin: boolean) => {
+      clearTimer();
+      answersRef.current = [];
+      setAnswers([]);
+      setOutcome(null);
+      setStarted(begin);
+    },
+    [clearTimer],
+  );
+
+  const start = useCallback(() => reset(true), [reset]);
+  const restart = useCallback(() => reset(false), [reset]);
 
   const answer = useCallback(
-    (points: number) => {
+    (optionIndex: number) => {
       if (lockRef.current) return;
+      const current = answersRef.current;
+      const question = questions[current.length];
+      if (!question?.options[optionIndex]) return;
+
       lockRef.current = true;
       setIsAdvancing(true);
-      setScore((prev) => prev + points);
 
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         lockRef.current = false;
+        const next = [...current, optionIndex];
+        answersRef.current = next;
+        setAnswers(next);
         setIsAdvancing(false);
-        setQuestionIndex((prev) => prev + 1);
+        if (next.length >= questions.length) {
+          const total = next.reduce((sum, a, i) => sum + questions[i].options[a].points, 0);
+          setOutcome(resolveOutcome(next, total));
+        }
       }, ADVANCE_DELAY_MS);
     },
-    [],
+    [questions],
   );
 
   return {
@@ -85,9 +106,10 @@ export function useQuiz(questions: readonly Question[]): QuizState {
     questionIndex,
     currentQuestion: phase === "question" ? questions[questionIndex] ?? null : null,
     totalQuestions,
+    answers,
     score,
     maxScore,
-    result: phase === "complete" ? getResult(score) : null,
+    outcome,
     isAdvancing,
     start,
     answer,

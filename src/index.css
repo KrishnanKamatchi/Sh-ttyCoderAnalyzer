@@ -273,6 +273,162 @@ All colors MUST be HSL.
     }
 }
 
+/* ---------- Sharp chaos (questions) ----------
+   The old question card spun forever and used 3px double text-shadows, so
+   the browser kept re-rasterising it and the text looked blurry. These keep
+   the look but with hard 1–2px offsets and no continuous transform. */
+@keyframes chaos-sharp {
+    0%,
+    100% {
+        text-shadow:
+            2px 2px 0 hsl(var(--hot-pink)),
+            -1px -1px 0 hsl(var(--electric-blue));
+    }
+    50% {
+        text-shadow:
+            -2px 2px 0 hsl(var(--cyber-purple)),
+            1px -1px 0 hsl(var(--warning-orange));
+    }
+}
+
+.chaos-text-sharp {
+    color: hsl(var(--foreground));
+    text-shadow:
+        2px 2px 0 hsl(var(--hot-pink)),
+        -1px -1px 0 hsl(var(--electric-blue));
+    animation: chaos-sharp 1.2s steps(1) infinite;
+}
+
+.sharp-glow {
+    box-shadow:
+        8px 8px 0 rgba(0, 0, 0, 0.85),
+        0 0 0 3px hsl(var(--chaos-hue, var(--hot-pink)) / 0.35),
+        0 0 18px hsl(var(--chaos-hue, var(--hot-pink)) / 0.35);
+}
+
+/* Shake on every answer; --shake grows with each question. */
+@keyframes chaos-shake {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    20% {
+        translate: calc(var(--shake, 4px) * -1) calc(var(--shake, 4px) * 0.5);
+    }
+    40% {
+        translate: var(--shake, 4px) calc(var(--shake, 4px) * -0.5);
+    }
+    60% {
+        translate: calc(var(--shake, 4px) * -0.6) calc(var(--shake, 4px) * -0.4);
+    }
+    80% {
+        translate: calc(var(--shake, 4px) * 0.6) calc(var(--shake, 4px) * 0.3);
+    }
+}
+
+.chaos-shake {
+    animation: chaos-shake 0.3s linear;
+}
+
+/* Each question slams in from a bigger, more tilted start. */
+@keyframes slam-in {
+    0% {
+        opacity: 0;
+        scale: var(--slam, 1.1);
+        rotate: calc(var(--tilt, 0deg) * -3);
+    }
+    70% {
+        opacity: 1;
+        scale: 0.98;
+    }
+    100% {
+        opacity: 1;
+        scale: 1;
+        rotate: 0deg;
+    }
+}
+
+.slam-in {
+    animation: slam-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* Floating background emojis. */
+@keyframes chaos-float {
+    0%,
+    100% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+    50% {
+        translate: var(--dx, 10px) var(--dy, -20px);
+        rotate: var(--spin, 20deg);
+    }
+}
+
+.chaos-float {
+    animation: chaos-float var(--dur, 4s) ease-in-out infinite;
+}
+
+/* Hard-edged glitch bars that sweep the screen in later questions. */
+@keyframes glitch-bar {
+    0%,
+    86% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+    88% {
+        opacity: 0.9;
+        transform: translateY(var(--bar-y, 30vh));
+    }
+    92% {
+        opacity: 0.6;
+        transform: translateY(calc(var(--bar-y, 30vh) + 12vh));
+    }
+    94%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.glitch-bar {
+    animation: glitch-bar var(--dur, 2.6s) steps(1) infinite;
+}
+
+.scanlines {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.04) 0 1px,
+        transparent 1px 4px
+    );
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.marquee {
+    animation: marquee var(--dur, 12s) linear infinite;
+}
+
+@keyframes alarm {
+    0%,
+    100% {
+        background-color: hsl(var(--angry-red));
+    }
+    50% {
+        background-color: hsl(0 100% 25%);
+    }
+}
+
+.alarm {
+    animation: alarm 0.6s steps(1) infinite;
+}
+
 /* Respect users who ask the OS to minimise motion: the glitch/shake/rotate
    effects are purely decorative. */
 @media (prefers-reduced-motion: reduce) {
