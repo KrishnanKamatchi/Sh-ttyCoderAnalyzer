@@ -41,6 +41,7 @@ export function cardStats(outcome: Outcome, score: number, maxScore: number): Ca
 }
 
 export function rarityFor(outcome: Outcome): string {
+  if (outcome.boss) return "👑 FINAL BOSS";
   if (outcome.secret) return "🫪 MYTHIC";
   if (outcome.drop) return "☠️ CURSED";
   if (outcome.result.color === "mystic-blue") return "🪄 LEGENDARY";
@@ -209,7 +210,12 @@ export async function renderProfileCard(input: ProfileCardInput): Promise<HTMLCa
 
   ctx.font = `bold 44px ${BODY_FONT}`;
   ctx.fillStyle = "#fff";
-  ctx.fillText(`💀 SCORE ${score} / ${maxScore} 💀`, CARD_WIDTH / 2, 780);
+  ctx.fillText(
+    outcome.boss ? `👑 ${score} / ${maxScore} · 100% COMPLETE 👑` : `💀 SCORE ${score} / ${maxScore} 💀`,
+    CARD_WIDTH / 2,
+    780,
+    900,
+  );
 
   // Stat bars.
   const stats = cardStats(outcome, score, maxScore);

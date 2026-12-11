@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { QuestionCard } from "@/components/QuestionCard";
 import { ResultCard } from "@/components/ResultCard";
 import { ChaosBackground } from "@/components/ChaosBackground";
 import { questions } from "@/data/questions";
 import { useQuiz } from "@/hooks/useQuiz";
+import { SECRET_TAPS, useEasterEgg } from "@/hooks/useEasterEgg";
 import { toast } from "sonner";
 import { Code2, Github, Trophy } from "lucide-react";
 
@@ -56,7 +57,23 @@ const Index = () => {
     window.setTimeout(() => window.location.reload(), 1500);
   };
 
-  const shareMessage = outcome
+  const { unlockBoss } = quiz;
+  const onEggUnlock = useCallback(() => {
+    setShowWebcam(false);
+    setShowShare(false);
+    unlockBoss();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast.success("😉 You found it, you sneaky little sh#t. FINAL BOSS UNLOCKED. 👑", { duration: 5000 });
+  }, [unlockBoss]);
+  const onEggProgress = useCallback((taps: number) => {
+    if (taps === 3) toast("💩 …the poop noticed you.");
+    if (taps === SECRET_TAPS - 2) toast("💩🔥 It's getting warm. Don't stop.");
+  }, []);
+  const tapPoop = useEasterEgg(onEggUnlock, onEggProgress);
+
+  const shareMessage = outcome?.boss
+    ? `I found the secret and beat the FINAL BOSS on the Sh*tty Coder Analyzer: ${maxScore}/${maxScore}, 100% complete. 👑😉 Good luck finding it.\n\n${window.location.origin}`
+    : outcome
     ? `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${outcome.result.title}! 💩🔥\n\nTake the test: ${window.location.origin}`
     : "";
 
@@ -235,7 +252,16 @@ const Index = () => {
             className="text-base text-foreground font-black comic-sans"
             style={{ textShadow: "1px 1px 0px rgba(0,0,0,0.5)" }}
           >
-            Made with 💩 by devs, for devs. No f*cks given. No feelings spared.
+            Made with{" "}
+            <button
+              type="button"
+              onClick={tapPoop}
+              aria-label="Poop"
+              className="inline-block active:scale-125 transition-transform cursor-default"
+            >
+              💩
+            </button>{" "}
+            by devs, for devs. No f*cks given. No feelings spared.
             18+ only. 🔥
           </p>
         </div>

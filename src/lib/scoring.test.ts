@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questions } from "@/data/questions";
-import { cursedDrops, getResult, resolveOutcome, results, RESULT_COLORS, secretResults } from "@/data/results";
+import { bossOutcome, capScore, cursedDrops, finalBoss, FULL_MARKS_GAP, getResult, resolveOutcome, results, RESULT_COLORS, secretResults } from "@/data/results";
 import { RESULT_COLOR_CLASSES } from "@/lib/result-styles";
 import { getMaxScore } from "@/lib/scoring";
 
@@ -130,5 +130,30 @@ describe("resolveOutcome", () => {
     expect(resolveOutcome([0, 1, 1, 2, 3, 0, 2, 1, 0, 3], 280, never).drop).toBeNull();
     const out = resolveOutcome([0, 1, 1, 2, 3, 0, 2, 1, 0, 3], 280, () => 0.01);
     expect(cursedDrops).toContain(out.drop);
+  });
+});
+
+describe("full marks", () => {
+  const max = getMaxScore(questions);
+
+  it("can never be reached by answering normally", () => {
+    expect(capScore(max, max)).toBe(max - FULL_MARKS_GAP);
+    expect(capScore(max - FULL_MARKS_GAP, max)).toBe(max - FULL_MARKS_GAP);
+    expect(capScore(100, max)).toBe(100);
+  });
+
+  it("flags a capped run", () => {
+    const best = questions.map((q) => q.options.findIndex((o) => o.points === Math.max(...q.options.map((x) => x.points))));
+    const out = resolveOutcome(best, capScore(max, max), () => 0.99, true);
+    expect(out.capped).toBe(true);
+    expect(out.boss).toBe(false);
+  });
+
+  it("is only awarded by the easter-egg final boss", () => {
+    const boss = bossOutcome();
+    expect(boss.boss).toBe(true);
+    expect(boss.result).toBe(finalBoss);
+    expect(boss.roast).toMatch(/FINAL BOSS/);
+    expect(finalBoss.description).toMatch(/sneaky little sh#t 😉/);
   });
 });
