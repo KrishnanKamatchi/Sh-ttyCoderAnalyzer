@@ -1,11 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { QuestionCard } from "@/components/QuestionCard";
 import { ResultCard } from "@/components/ResultCard";
+import { ChaosBackground } from "@/components/ChaosBackground";
 import { questions } from "@/data/questions";
 import { useQuiz } from "@/hooks/useQuiz";
 import { toast } from "sonner";
-import { shareText } from "@/lib/share";
 import { Code2, Github, Trophy } from "lucide-react";
 
 // The selfie modal (canvas + getUserMedia code) is only needed after the quiz,
@@ -13,11 +13,27 @@ import { Code2, Github, Trophy } from "lucide-react";
 const WebcamCapture = lazy(() =>
   import("@/components/WebcamCapture").then((m) => ({ default: m.WebcamCapture })),
 );
+const ShareCardDialog = lazy(() =>
+  import("@/components/ShareCardDialog").then((m) => ({ default: m.ShareCardDialog })),
+);
 
 const Index = () => {
   const quiz = useQuiz(questions);
-  const { score, maxScore, result } = quiz;
+  const { score, maxScore, outcome } = quiz;
+  const result = outcome?.result ?? null;
   const [showWebcam, setShowWebcam] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  const [selfie, setSelfie] = useState<string | null>(null);
+
+  // 0 on the first question → 1 on the last; the result screen stays unhinged.
+  const chaosLevel =
+    quiz.phase === "intro"
+      ? 0
+      : quiz.phase === "complete"
+        ? 1
+        : quiz.totalQuestions > 1
+          ? quiz.questionIndex / (quiz.totalQuestions - 1)
+          : 1;
 
   const startQuiz = () => {
     quiz.start();
@@ -26,6 +42,8 @@ const Index = () => {
 
   const restartQuiz = () => {
     setShowWebcam(false);
+    setShowShare(false);
+    setSelfie(null);
     quiz.restart();
   };
 
@@ -38,37 +56,15 @@ const Index = () => {
     window.setTimeout(() => window.location.reload(), 1500);
   };
 
-  const shareResult = async () => {
-    if (!result) return;
-    const text = `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${result.title}! 💩🔥\n\nTake the test: ${window.location.origin}`;
-    const outcome = await shareText(text);
-    if (outcome === "copied") toast.success("Copied to clipboard! Share your shame! 📋");
-    if (outcome === "failed") toast.error("Couldn't share or copy. Screenshot it like a caveman. 📸");
-  };
+  const shareMessage = outcome
+    ? `I scored ${score}/${maxScore} on the Sh*tty Coder Analyzer! I'm a ${outcome.result.title}! 💩🔥\n\nTake the test: ${window.location.origin}`
+    : "";
+
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Chaotic animated background */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-20 left-10 text-6xl animate-pulse glitch comic-sans text-hot-pink">
-          {"</>"}
-        </div>
-        <div className="absolute top-40 right-20 text-5xl rotate-broken text-warning-orange">
-          💩
-        </div>
-        <div className="absolute bottom-40 left-1/4 text-6xl glitch text-cyber-purple">
-          🤖
-        </div>
-        <div className="absolute top-1/2 right-10 text-4xl chaos-text text-electric-blue impact">
-          BUG
-        </div>
-        <div className="absolute bottom-20 right-1/3 text-7xl rotate-broken comic-sans text-puke-green">
-          💀
-        </div>
-        <div className="absolute top-60 left-1/2 text-3xl chaos-text text-angry-red">
-          SEGFAULT
-        </div>
-      </div>
+      {/* Chaotic animated background — busier with every question */}
+      <ChaosBackground level={chaosLevel} />
 
       {/* Header */}
       <header
@@ -190,23 +186,40 @@ const Index = () => {
           )}
 
           {quiz.currentQuestion && (
-            <QuestionCard
-              question={quiz.currentQuestion}
-              currentQuestion={quiz.questionIndex + 1}
-              totalQuestions={quiz.totalQuestions}
-              disabled={quiz.isAdvancing}
-              onAnswer={quiz.answer}
-            />
+            <div
+              key={quiz.questionIndex}
+              className="w-full flex justify-center slam-in"
+              style={
+                {
+                  "--slam": 1.05 + chaosLevel * 0.35,
+                  "--tilt": `${(quiz.questionIndex % 2 ? 1 : -1) * (1 + chaosLevel * 3)}deg`,
+                } as CSSProperties
+              }
+            >
+              <div
+                className={`w-full flex justify-center ${quiz.isAdvancing ? "chaos-shake" : ""}`}
+                style={{ "--shake": `${3 + chaosLevel * 14}px` } as CSSProperties}
+              >
+                <QuestionCard
+                  question={quiz.currentQuestion}
+                  currentQuestion={quiz.questionIndex + 1}
+                  totalQuestions={quiz.totalQuestions}
+                  chaosLevel={chaosLevel}
+                  disabled={quiz.isAdvancing}
+                  onAnswer={quiz.answer}
+                />
+              </div>
+            </div>
           )}
 
-          {result && (
+          {outcome && (
             <ResultCard
-              result={result}
+              outcome={outcome}
               score={score}
               maxScore={maxScore}
               onRestart={restartQuiz}
               onCapture={() => setShowWebcam(true)}
-              onShare={() => void shareResult()}
+              onShare={() => setShowShare(true)}
             />
           )}
         </div>
@@ -231,12 +244,27 @@ const Index = () => {
       {/* Webcam Modal */}
       {showWebcam && result && (
         <Suspense fallback={null}>
-        <WebcamCapture
-          resultText={result.title}
-          score={score}
-          maxScore={maxScore}
-          onClose={() => setShowWebcam(false)}
-        />
+          <WebcamCapture
+            resultText={result.title}
+            score={score}
+            maxScore={maxScore}
+            onClose={() => setShowWebcam(false)}
+            onCaptured={setSelfie}
+          />
+        </Suspense>
+      )}
+
+      {/* Share card modal */}
+      {showShare && outcome && (
+        <Suspense fallback={null}>
+          <ShareCardDialog
+            outcome={outcome}
+            score={score}
+            maxScore={maxScore}
+            avatar={selfie}
+            shareMessage={shareMessage}
+            onClose={() => setShowShare(false)}
+          />
         </Suspense>
       )}
     </div>

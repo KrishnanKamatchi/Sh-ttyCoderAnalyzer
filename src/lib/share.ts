@@ -23,3 +23,20 @@ export async function shareText(text: string): Promise<ShareOutcome> {
     return "failed";
   }
 }
+
+/**
+ * Share an image file with the Web Share API when the browser supports
+ * sharing files. Returns "unsupported" so the caller can fall back to a
+ * download.
+ */
+export async function shareFile(file: File, text: string): Promise<ShareOutcome | "unsupported"> {
+  if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return "unsupported";
+  if (!navigator.canShare({ files: [file] })) return "unsupported";
+  try {
+    await navigator.share({ files: [file], text });
+    return "shared";
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    return "failed";
+  }
+}

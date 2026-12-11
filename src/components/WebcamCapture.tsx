@@ -4,21 +4,43 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Camera, X, Download } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useDialog } from "@/hooks/useDialog";
 
 interface WebcamCaptureProps {
   resultText: string;
   score: number;
   maxScore: number;
   onClose: () => void;
+  /** Called with the finished selfie (PNG data URL) so the share card can use it. */
+  onCaptured?: (dataUrl: string) => void;
 }
 
 const OVERLAY_HEIGHT = 120;
+
+/** Fake "posting to Reddit" prank shown right after the selfie is taken. */
+const PRANK_SUBREDDIT = "r/ShittyCodersExposed";
+const PRANK_DURATION_MS = 4800;
+const PRANK_STEPS = [
+  "📦 Compressing your face…",
+  "🏷️ Tagging you as a certified sh*tty coder…",
+  `📡 Uploading to ${PRANK_SUBREDDIT}…`,
+  "🌍 Making it PUBLIC…",
+  "🔔 Notifying your coworkers…",
+  "📌 Pinning to the front page…",
+] as const;
+const PRANK_COMMENTS = [
+  "u/segfault_sam: lmao who let this guy near prod 💀",
+  "u/null_pointer_nina: I've seen this face in my git blame 😡",
+  "u/tabs_not_spaces: ratio + skill issue 🤬",
+] as const;
+
+type PrankStage = "off" | "uploading" | "revealed" | "cancelled";
 
 function isCameraSupported(): boolean {
   return typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 }
 
-export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCaptureProps) {
+export function WebcamCapture({ resultText, score, maxScore, onClose, onCaptured }: WebcamCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Kept in a ref so cleanup always sees the live stream, even from a stale closure.
@@ -27,6 +49,23 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
   const [isStreaming, setIsStreaming] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const supported = isCameraSupported();
+  const [prank, setPrank] = useState<PrankStage>("off");
+  const [prankProgress, setPrankProgress] = useState(0);
+
+  // Drive the fake upload bar, then reveal the joke.
+  useEffect(() => {
+    if (prank !== "uploading") return;
+    const started = performance.now();
+    const id = window.setInterval(() => {
+      const p = Math.min(100, ((performance.now() - started) / PRANK_DURATION_MS) * 100);
+      setPrankProgress(p);
+      if (p >= 100) {
+        window.clearInterval(id);
+        setPrank("revealed");
+      }
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [prank]);
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -95,10 +134,13 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
     ctx.fillStyle = "#ffff00";
     ctx.fillText(window.location.host || "Sh*ttyCoderAnalyzer", canvas.width / 2, canvas.height - 20);
 
-    setCapturedImage(canvas.toDataURL("image/png"));
+    const dataUrl = canvas.toDataURL("image/png");
+    setCapturedImage(dataUrl);
+    onCaptured?.(dataUrl);
     stopCamera();
-    toast.success("Shame captured successfully! 📸");
-  }, [resultText, score, maxScore, stopCamera]);
+    setPrankProgress(0);
+    setPrank("uploading");
+  }, [resultText, score, maxScore, stopCamera, onCaptured]);
 
   const downloadImage = useCallback(() => {
     if (!capturedImage) return;
@@ -110,6 +152,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
   }, [capturedImage]);
 
   const retake = useCallback(() => {
+    setPrank("off");
     setCapturedImage(null);
     void startCamera();
   }, [startCamera]);
@@ -122,43 +165,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Modal behaviour: focus inside on open, Escape closes, Tab stays trapped,
-  // and focus returns to whatever opened the dialog.
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    closeButtonRef.current?.focus();
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        handleClose();
-        return;
-      }
-      if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [handleClose]);
+  useDialog(dialogRef, closeButtonRef, handleClose);
 
   return (
     <div
@@ -192,7 +199,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="relative aspect-video bg-black rounded-lg overflow-hidden border-2 border-primary">
+          <div className={cn("relative bg-black rounded-lg overflow-hidden border-2 border-primary", prank !== "off" ? "min-h-[26rem]" : "aspect-video")}>
             {/* Video stays mounted so Retake can re-attach a stream immediately. */}
             <video
               ref={videoRef}
@@ -205,6 +212,17 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
             <canvas ref={canvasRef} className="hidden" />
             {capturedImage && (
               <img src={capturedImage} alt="Your captured shame selfie with result overlay" className="w-full h-full object-cover" />
+            )}
+            {prank !== "off" && (
+              <PrankOverlay
+                stage={prank}
+                progress={prankProgress}
+                onAbort={() => setPrank("cancelled")}
+                onDismiss={() => {
+                  setPrank("off");
+                  toast.success("Shame captured. It's only on your device. 😈");
+                }}
+              />
             )}
             {!supported && (
               <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-muted-foreground">
@@ -244,7 +262,7 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
               </>
             )}
 
-            {capturedImage && (
+            {capturedImage && prank === "off" && (
               <>
                 <Button
                   onClick={downloadImage}
@@ -270,6 +288,75 @@ export function WebcamCapture({ resultText, score, maxScore, onClose }: WebcamCa
         </CardContent>
       </Card>
       </div>
+    </div>
+  );
+}
+
+interface PrankOverlayProps {
+  stage: Exclude<PrankStage, "off">;
+  progress: number;
+  onAbort: () => void;
+  onDismiss: () => void;
+}
+
+function PrankOverlay({ stage, progress, onAbort, onDismiss }: PrankOverlayProps) {
+  const stepIndex = Math.min(PRANK_STEPS.length - 1, Math.floor((progress / 100) * PRANK_STEPS.length));
+  const commentCount = progress > 70 ? Math.min(PRANK_COMMENTS.length, Math.floor((progress - 70) / 10) + 1) : 0;
+
+  if (stage === "uploading") {
+    return (
+      <div
+        role="alertdialog"
+        aria-live="assertive"
+        aria-label="Uploading your selfie"
+        className="absolute inset-0 flex flex-col justify-center gap-3 p-4 md:p-6 bg-black/90 border-4 border-angry-red comic-sans"
+      >
+        <p className="alarm text-black impact text-lg md:text-2xl uppercase text-center px-2 py-1">
+          ⚠️ Posting your card publicly ⚠️
+        </p>
+        <p className="text-foreground font-black text-center text-sm md:text-base">
+          Your face + score are going to <span className="text-warning-orange">{PRANK_SUBREDDIT}</span>. Everyone can see it. 🌍
+        </p>
+        <div className="h-4 w-full border-2 border-foreground bg-muted overflow-hidden">
+          <div
+            className="h-full"
+            style={{
+              width: `${progress}%`,
+              background: "repeating-linear-gradient(45deg, hsl(var(--angry-red)) 0 10px, hsl(var(--warning-orange)) 10px 20px)",
+            }}
+          />
+        </div>
+        <p className="font-mono text-xs md:text-sm text-puke-green">
+          {PRANK_STEPS[stepIndex]} {Math.round(progress)}%
+        </p>
+        <ul className="space-y-1 font-mono text-xs text-muted-foreground min-h-[3.5rem] break-words">
+          {PRANK_COMMENTS.slice(0, commentCount).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+        <Button onClick={onAbort} className="alarm text-black font-black border-2 border-black hover-shake whitespace-normal h-auto py-3">
+          🛑 STOP THE UPLOAD!!!
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="alertdialog"
+      aria-live="assertive"
+      aria-label="Just kidding"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 bg-black/90 border-4 border-puke-green text-center comic-sans"
+    >
+      <div className="text-6xl" aria-hidden="true">😈</div>
+      <p className="impact text-3xl md:text-5xl text-puke-green uppercase">Gotcha, b#tch!</p>
+      <p className="text-foreground font-bold text-sm md:text-base">
+        {stage === "cancelled" ? "Look at you panicking. 💀 " : ""}
+        Nothing was uploaded. There is no subreddit. Your selfie never left this device — download it or don't.
+      </p>
+      <Button onClick={onDismiss} className="bg-puke-green text-black font-black hover:bg-puke-green/80">
+        😮‍💨 Phew. Show me my shame
+      </Button>
     </div>
   );
 }
