@@ -14,7 +14,7 @@ export const SECRET_KEYS = [
 
 /** Taps on the footer 💩 needed, each within TAP_WINDOW_MS of the last. */
 export const SECRET_TAPS = 7;
-const TAP_WINDOW_MS = 1500;
+const TAP_WINDOW_MS = 2500;
 
 /**
  * Watches for the easter egg: the arrow sequence on a keyboard, or tapping

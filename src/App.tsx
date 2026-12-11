@@ -5,7 +5,8 @@ import NotFound from "./pages/NotFound";
 
 const App = () => (
   <>
-    <Toaster />
+    {/* Top of the screen, so toasts never cover the footer 💩 easter egg on phones. */}
+    <Toaster position="top-center" />
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Index />} />
